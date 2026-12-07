@@ -678,8 +678,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
       var all = q.items.every(function(it){
         return data.fixed.some(function(f){ return f.name === it.name; });
       });
-      return '<button type="button" class="chip' + (all?' done':'') + '" data-act="quickAdd" data-key="' + q.key + '"' +
-        (all?' aria-disabled="true"':'') + '>' + esc(q.label) + '</button>';
+      return '<button type="button" class="chip' + (all?' done':'') + '" data-act="quickAdd" data-key="' + q.key + '">' + esc(q.label) + '</button>';
     }).join('');
   }
 
@@ -1682,9 +1681,14 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
      ========================================================= */
   document.addEventListener('click', onAct);
   document.addEventListener('submit', onSubmit);
+  /* 백업 파일 입력은 화면을 그릴 때마다 새로 만들어지므로 문서에서 받아요 */
+  document.addEventListener('change', function(e){
+    var t = e.target;
+    if (t && t.id === 'restoreFile') onRestoreFile(e);
+  });
 
-  document.getElementById('lockForm').addEventListener('submit', onLockSubmit);
-  document.getElementById('restoreFile').addEventListener('change', onRestoreFile);
+  var lockFormEl = document.getElementById('lockForm');
+  if (lockFormEl) lockFormEl.addEventListener('submit', onLockSubmit);
 
   loadData();
   if (isUnlocked()){
