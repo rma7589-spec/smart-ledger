@@ -584,6 +584,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
     confirmTx:null,
     confirmFixed:null,
     confirmReset:null,
+    confirmCard:null,
     parsing:null,
     cardForm:false,
     fixedForm:false,
@@ -602,7 +603,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
   }
   function resetEdits(){
     state.editCard = null; state.editFixed = null; state.editMeta = null;
-    state.confirmTx = null; state.confirmFixed = null; state.confirmReset = null;
+    state.confirmTx = null; state.confirmFixed = null; state.confirmReset = null; state.confirmCard = null;
     state.parsing = null; state.cardForm = false; state.fixedForm = false;
   }
 
@@ -718,10 +719,15 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
         '<div class="editor"><form data-form="cardDay" data-id="' + c.id + '">' +
           '<label class="fld"><span>결제일 (1–31)</span>' +
             '<input name="day" inputmode="numeric" value="' + (c.day || '') + '" data-autofocus placeholder="예: 15"></label>' +
-          '<div class="ed-actions">' +
-            '<button type="button" class="btn" data-act="cancelEdit">취소</button>' +
-            '<button type="submit" class="btn pri">저장</button>' +
-          '</div>' +
+          (state.confirmCard === c.id
+            ? '<div class="ed-actions"><span class="confirm"><span>이 카드를 지울까요?</span></span>' +
+              '<button type="button" class="btn sm danger" data-act="delCard" data-id="' + c.id + '">지우기</button>' +
+              '<button type="button" class="btn sm" data-act="cancelDel">취소</button></div>'
+            : '<div class="ed-actions">' +
+              '<button type="button" class="btn sm" data-act="askDelCard" data-id="' + c.id + '">카드 삭제</button>' +
+              '<span style="flex:1"></span>' +
+              '<button type="button" class="btn" data-act="cancelEdit">취소</button>' +
+              '<button type="submit" class="btn pri">저장</button></div>') +
         '</form></div>' : '') +
     '</li>';
   }
@@ -1391,7 +1397,17 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
       toast('지웠어요');
       return;
     }
-    if (act === 'cancelDel'){ state.confirmTx = null; state.confirmFixed = null; render(); return; }
+    if (act === 'cancelDel'){ state.confirmTx = null; state.confirmFixed = null; state.confirmCard = null; render(); return; }
+    if (act === 'askDelCard'){ state.confirmCard = id; render(); return; }
+    if (act === 'delCard'){
+      data.cards = data.cards.filter(function(c){ return c.id !== id; });
+      state.confirmCard = null;
+      state.editCard = null;
+      saveData();
+      render();
+      toast('카드를 삭제했어요');
+      return;
+    }
     if (act === 'editMeta'){ state.editMeta = (state.editMeta === id ? null : id); state.confirmFixed = null; render(); return; }
     if (act === 'askDelFixed'){ state.confirmFixed = id; render(); return; }
     if (act === 'delFixed'){
