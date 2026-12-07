@@ -674,9 +674,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.01em;
 
   function quickChipsHTML(){
     return QUICK.map(function(q){
-      var has = data.fixed.some(function(f){
-        return q.items.every(function(it){ return f.name.indexOf(it.name)===0; });
-      });
       var all = q.items.every(function(it){
         return data.fixed.some(function(f){ return f.name === it.name; });
       });
